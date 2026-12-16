@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Wakamilia Hub - Bure</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --win: #22c55e;
+      --loss: #ef4444;
+      --wait: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+    }
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .header h1 {
+      margin: 0 0 4px 0;
+      font-size: 20px;
+      color: var(--accent);
+    }
+    .header p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat .val {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .stat .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .panel h2 {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    input, select {
+      background: var(--card-2);
+      color: var(--text);
+    }
+    button {
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: var(--accent-dark);
+      color: #ffffff;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .btn-ghost:hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.04);
+    }
+    .preview-box {
+      background: var(--card-2);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chip {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      margin-bottom: 0;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--wait);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .card.win { border-left-color: var(--win); }
+    .card.loss { border-left-color: var(--loss); }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: var(--text);
+    }
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      width: auto;
+      padding: 5px 10px;
+      font-size: 12px;
+      margin-bottom: 0;
+      border-radius: 7px;
+    }
+    .mini-win { background: #16a34a; color: #fff; }
+    .mini-loss { background: #dc2626; color: #fff; }
+    .mini-del { background: #334155; color: #f8fafc; }
+    @media (max-width: 560px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>Wakamilia Hub</h1>
+      <p>Kumbukumbu za mechi, kikokotoo cha odds &amp; nidhamu ya chaguo (Bure)</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="val" id="stTotal">0</div>
+        <div class="lbl">Jumla ya Chaguo</div>
+      </div>
+      <div class="stat">
+        <div class="val" id="stWinRate">0%</div>
+        <div class="lbl">Win Rate</div>
+      </div>
+      <div class="stat">
+        <div class="val" id="stStake">0</div>
+        <div class="lbl">Jumla ya Stake</div>
+      </div>
+      <div class="stat">
+        <div class="val" id="stNet">0</div>
+        <div class="lbl">Matokeo Halisi</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Ongeza Chaguo Jipya</h2>
+      <input id="match" type="text" placeholder="Mechi / Tukio (mfano: Yanga vs Simba)" />
+      <div class="grid-2">
+        <input id="market" type="text" placeholder="Chaguo / Market (mfano: Over 1.5)" />
+        <input id="odds" type="number" step="0.01" min="1.01" placeholder="Odds (mfano: 1.65)" oninput="calcPreview()" />
+      </div>
+      <div class="grid-2">
+        <input id="stake" type="number" step="0.01" min="0" placeholder="Kiasi / Stake (mfano: 2.00)" oninput="calcPreview()" />
+        <select id="status">
+          <option value="Inasubiri">Inasubiri</option>
+          <option value="Imeshinda">Imeshinda</option>
+          <option value="Imepotea">Imepotea</option>
+        </select>
+      </div>
+      <input id="note" type="text" placeholder="Sababu ya chaguo (mfano: H2H, form, majeraha, nidhamu)" />
+
+      <div class="preview-box" id="preview">
+        Makadirio ya malipo: <strong>0.00</strong> | Faida inayotarajiwa: <strong>0.00</strong>
+      </div>
+
+      <button onclick="addPick()">Hifadhi Chaguo</button>
+      <div class="btn-row">
+        <button class="btn-ghost" onclick="copySummary()">Nakili Muhtasari wa Leo</button>
+        <button class="btn-ghost" onclick="clearAll()">Futa Zote</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Orodha ya Chaguo</h2>
+      <div class="filters">
+        <button class="chip active" data-f="ALL" onclick="setFilter('ALL', this)">Zote</button>
+        <button class="chip" data-f="Inasubiri" onclick="setFilter('Inasubiri', this)">Zinasubiri</button>
+        <button class="chip" data-f="Imeshinda" onclick="setFilter('Imeshinda', this)">Zimeshinda</button>
+        <button class="chip" data-f="Imepotea" onclick="setFilter('Imepotea', this)">Zimepotea</button>
+      </div>
+      <div id="list"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "wakamilia_hub_v1";
+    let picks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let currentFilter = "ALL";
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(picks));
+    }
+
+    function calcPreview() {
+      const odds = parseFloat(document.getElementById("odds").value) || 0;
+      const stake = parseFloat(document.getElementById("stake").value) || 0;
+      const ret = odds > 0 && stake > 0 ? odds * stake : 0;
+      const profit = Math.max(0, ret - stake);
+      document.getElementById("preview").innerHTML =
+        `Makadirio ya malipo: <strong>${ret.toFixed(2)}</strong> | Faida inayotarajiwa: <strong>${profit.toFixed(2)}</strong>`;
+    }
+
+    function addPick() {
+      const match = document.getElementById("match").value.trim();
+      const market = document.getElementById("market").value.trim();
+      const odds = parseFloat(document.getElementById("odds").value) || 1.0;
+      const stake = parseFloat(document.getElementById("stake").value) || 0;
+      const status = document.getElementById("status").value;
+      const note = document.getElementById("note").value.trim();
+
+      if (!match || !market) {
+        alert("Tafadhali weka jina la mechi na chaguo.");
+        return;
+      }
+
+      picks.unshift({
+        id: Date.now(),
+        match,
+        market,
+        odds,
+        stake,
+        status,
+        note,
+        date: new Date().toLocaleDateString("sw-TZ")
+      });
+
+      save();
+      document.getElementById("match").value = "";
+      document.getElementById("market").value = "";
+      document.getElementById("odds").value = "";
+      document.getElementById("stake").value = "";
+      document.getElementById("note").value = "";
+      document.getElementById("status").value = "Inasubiri";
+      calcPreview();
+      render();
+    }
+
+    function updateStatus(id, newStatus) {
+      picks = picks.map(p => p.id === id ? { ...p, status: newStatus } : p);
+      save();
+      render();
+    }
+
+    function deletePick(id) {
+      picks = picks.filter(p => p.id !== id);
+      save();
+      render();
+    }
+
+    function clearAll() {
+      if (!picks.length) return;
+      if (confirm("Una uhakika unataka kufuta chaguo zote?")) {
+        picks = [];
+        save();
+        render();
+      }
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    }
+
+    function renderStats() {
+      const total = picks.length;
+      const wins = picks.filter(p => p.status === "Imeshinda").length;
+      const losses = picks.filter(p => p.status === "Imepotea").length;
+      const decided = wins + losses;
+      const winRate = decided > 0 ? Math.round((wins / decided) * 100) : 0;
+
+      const totalStake = picks.reduce((acc, p) => acc + (p.stake || 0), 0);
+      const net = picks.reduce((acc, p) => {
+        if (p.status === "Imeshinda") return acc + ((p.stake || 0) * ((p.odds || 1) - 1));
+        if (p.status === "Imepotea") return acc - (p.stake || 0);
+        return acc;
+      }, 0);
+
+      document.getElementById("stTotal").textContent = total;
+      document.getElementById("stWinRate").textContent = winRate + "%";
+      document.getElementById("stStake").textContent = totalStake.toFixed(2);
+      const netEl = document.getElementById("stNet");
+      netEl.textContent = (net >= 0 ? "+" : "") + net.toFixed(2);
+      netEl.style.color = net >= 0 ? "var(--win)" : "var(--loss)";
+    }
+
+    function render() {
+      renderStats();
+      const list = document.getElementById("list");
+      const filtered = currentFilter === "ALL" ? picks : picks.filter(p => p.status === currentFilter);
+
+      if (!filtered.length) {
+        list.innerHTML = `<p class="meta">Hakuna chaguo kwenye kundi hili bado.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(p => {
+        const cls = p.status === "Imeshinda" ? "win" : p.status === "Imepotea" ? "loss" : "";
+        return `
+          <div class="card ${cls}">
+            <div class="card-top">
+              <span>${p.match} • ${p.market}</span>
+              <span class="badge">${p.status}</span>
+            </div>
+            <div class="meta">
+              Odds: <strong>${Number(p.odds).toFixed(2)}</strong> | Stake: <strong>${Number(p.stake).toFixed(2)}</strong> | ${p.date}
+            </div>
+            <div class="meta">${p.note || "Hakuna maelezo ya ziada"}</div>
+            <div class="actions">
+              <button class="mini-btn mini-win" onclick="updateStatus(${p.id}, 'Imeshinda')">Imeshinda</button>
+              <button class="mini-btn mini-loss" onclick="updateStatus(${p.id}, 'Imepotea')">Imepotea</button>
+              <button class="mini-btn mini-del" onclick="deletePick(${p.id})">Futa</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copySummary() {
+      if (!picks.length) {
+        alert("Hakuna chaguo za kunakili bado.");
+        return;
+      }
+      const lines = picks.slice(0, 10).map((p, i) =>
+        `${i + 1}. ${p.match} | ${p.market} (@${Number(p.odds).toFixed(2)}) - ${p.status}`
+      );
+      navigator.clipboard?.writeText("Muhtasari wa Wakamilia Hub:\n" + lines.join("\n"));
+      alert("Muhtasari umenakiliwa!");
+    }
+
+    render();
+  </script>
+</body>
+</html>
