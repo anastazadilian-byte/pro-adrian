@@ -1,539 +1,127 @@
-<!DOCTYPE html>
-<html lang="sw">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Wakamilia Hub Pro - Livescore &amp; Boti</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-dark: #059669;
-      --win: #22c55e;
-      --loss: #ef4444;
-      --wait: #f59e0b;
-      --border: #334155;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 14px;
-    }
-    .app { max-width: 820px; margin: 0 auto; }
-    .header {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .header h1 { margin: 0 0 4px 0; font-size: 20px; color: var(--accent); }
-    .header p { margin: 0; font-size: 13px; color: var(--muted); }
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .tab-btn {
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #052e16;
-      border-color: var(--accent);
-    }
-    .section { display: none; }
-    .section.active { display: block; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .stat {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-    }
-    .stat .val { font-size: 16px; font-weight: 700; }
-    .stat .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .panel h2 { margin: 0 0 10px 0; font-size: 15px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    input, select, textarea, button {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      font-size: 14px;
-      margin-bottom: 8px;
-    }
-    input, select, textarea { background: var(--card-2); color: var(--text); }
-    button {
-      background: var(--accent);
-      color: #052e16;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-    }
-    button:hover { background: var(--accent-dark); color: #fff; }
-    .btn-ghost {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      font-weight: 600;
-    }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .match-item {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .score-pill {
-      background: #1e293b;
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-    .bot-box {
-      background: var(--card-2);
-      border-left: 4px solid var(--accent);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 8px;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-    .card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--wait);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .card.win { border-left-color: var(--win); }
-    .card.loss { border-left-color: var(--loss); }
-    .card-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
-    .meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
-    .match-img {
-      max-width: 100%;
-      max-height: 220px;
-      border-radius: 10px;
-      margin-top: 8px;
-      border: 1px solid var(--border);
-      display: block;
-    }
-    .img-preview {
-      max-width: 100%;
-      max-height: 180px;
-      border-radius: 10px;
-      margin-bottom: 8px;
-      display: none;
-      border: 1px solid var(--border);
-    }
-    .actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-    .mini-btn { width: auto; padding: 5px 10px; font-size: 12px; margin-bottom: 0; border-radius: 7px; }
-    .mini-win { background: #16a34a; color: #fff; }
-    .mini-loss { background: #dc2626; color: #fff; }
-    .mini-del { background: #334155; color: #f8fafc; }
-    @media (max-width: 600px) {
-      .stats { grid-template-columns: repeat(2, 1fr); }
-      .grid-2, .grid-3, .tabs { grid-template-columns: 1fr; }
-    }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <div class="header">
-      <h1>Wakamilia Hub Pro</h1>
-      <p>Livescore ya leo, Boti ya uchambuzi wa mechi, Picha &amp; Daftari la chaguo</p>
-    </div>
+// Render Treni kwenye UI
+        document.getElementById('train-odds-badge').innerText = `Jumla ya Odds: ~${data.totalOdds}`;
+        const container = document.getElementById('train-matches-list');
+        const matchesList = Array.isArray(data.trainMatches) ? data.trainMatches : [];
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('live', this)">Livescore &amp; Top Mechi</button>
-      <button class="tab-btn" onclick="switchTab('bot', this)">Boti ya Uchambuzi</button>
-      <button class="tab-btn" onclick="switchTab('picks', this)">Daftari &amp; Picha</button>
-    </div>
+        container.innerHTML = matchesList.map((m, idx) => `
+            <div class="bg-[#050914] border border-slate-800 rounded-xl p-3 flex justify-between items-center text-left gap-2">
+                <div>
+                    <div class="text-[10px] text-slate-400">#${idx + 1} • ${m.league || 'Soka'}</div>
+                    <div class="text-xs font-bold text-white">${m.match}</div>
+                    <div class="text-[11px] text-amber-400 font-black mt-0.5">🎯 ${m.tip}</div>
+                </div>
+                <span class="text-xs font-black text-amber-300 bg-amber-950 px-2.5 py-1 rounded-lg border border-amber-800/50">
+                    @${m.odds}
+                </span>
+            </div>
+        `).join('');
 
-    <!-- 1. LIVESCORE & TOP MATCHES -->
-    <div id="tab-live" class="section active">
-      <div class="panel">
-        <h2>Unganisha API ya Bure (Hiari) au Tumia Orodha ya Sasa</h2>
-        <div class="grid-2">
-          <input id="apiKeyInput" type="text" placeholder="API-Sports Key (hiari kwa live data)" />
-          <button onclick="fetchLiveApi()">Pakia Live Data ya Leo</button>
-        </div>
-        <div class="meta" id="apiStatus">Hali: Inaonyesha ratiba/matokeo ya mfano hadi utakapoweka API key ya bure.</div>
-      </div>
-
-      <div class="panel">
-        <h2>Top Matches za Leo &amp; Livescore</h2>
-        <div id="liveList"></div>
-      </div>
-    </div>
-
-    <!-- 2. BOTI YA UCHAMBUZI -->
-    <div id="tab-bot" class="section">
-      <div class="panel">
-        <h2>Boti ya Uchambuzi wa Mechi (Data Halisi Unayoingiza)</h2>
-        <input id="botMatch" type="text" placeholder="Mechi (mfano: Arsenal vs Brighton)" />
-        <div class="grid-3">
-          <input id="homeGoalsAvg" type="number" step="0.1" min="0" placeholder="Wastani mabao Home (mfano: 1.8)" />
-          <input id="awayGoalsAvg" type="number" step="0.1" min="0" placeholder="Wastani mabao Away (mfano: 1.2)" />
-          <input id="botOdds" type="number" step="0.01" min="1.01" placeholder="Odds ya chaguo (mfano: 1.55)" />
-        </div>
-        <div class="grid-2">
-          <select id="homeForm">
-            <option value="nzuri">Form ya Home: Nzuri (W/W/D)</option>
-            <option value="kawaida">Form ya Home: Kawaida (W/L/D)</option>
-            <option value="mbaya">Form ya Home: Mbaya (L/L/D)</option>
-          </select>
-          <select id="awayForm">
-            <option value="kawaida">Form ya Away: Kawaida (W/L/D)</option>
-            <option value="nzuri">Form ya Away: Nzuri (W/W/D)</option>
-            <option value="mbaya">Form ya Away: Mbaya (L/L/D)</option>
-          </select>
-        </div>
-        <textarea id="botNotes" rows="2" placeholder="Data ya ziada: majeraha muhimu, H2H, au hali ya uwanja..."></textarea>
-        <button onclick="runMatchBot()">Chambua Mechi na Toa Tips</button>
-        <div id="botOutput"></div>
-      </div>
-    </div>
-
-    <!-- 3. DAFTARI NA PICHA -->
-    <div id="tab-picks" class="section">
-      <div class="stats">
-        <div class="stat"><div class="val" id="stTotal">0</div><div class="lbl">Jumla</div></div>
-        <div class="stat"><div class="val" id="stWinRate">0%</div><div class="lbl">Win Rate</div></div>
-        <div class="stat"><div class="val" id="stStake">0.00</div><div class="lbl">Stake</div></div>
-        <div class="stat"><div class="val" id="stNet">+0.00</div><div class="lbl">Matokeo</div></div>
-      </div>
-
-      <div class="panel">
-        <h2>Ongeza Chaguo + Pakia Picha ya Mechi</h2>
-        <input id="match" type="text" placeholder="Mechi (mfano: Yanga vs Simba)" />
-        <div class="grid-2">
-          <input id="market" type="text" placeholder="Chaguo / Tip (mfano: Over 1.5)" />
-          <input id="odds" type="number" step="0.01" min="1.01" placeholder="Odds (mfano: 1.65)" />
-        </div>
-        <div class="grid-2">
-          <input id="stake" type="number" step="0.01" min="0" placeholder="Stake (mfano: 2.00)" />
-          <select id="status">
-            <option value="Inasubiri">Inasubiri</option>
-            <option value="Imeshinda">Imeshinda</option>
-            <option value="Imepotea">Imepotea</option>
-          </select>
-        </div>
-        <input id="note" type="text" placeholder="Sababu ya uchambuzi..." />
-        <label class="meta">Pakia picha ya mechi (screenshot / lineup / ticket):</label>
-        <input id="matchImage" type="file" accept="image/*" onchange="previewSelectedImage(event)" />
-        <img id="imgPreview" class="img-preview" alt="Muonekano wa picha" />
-        <button onclick="addPick()">Hifadhi Chaguo na Picha</button>
-        <div class="btn-row">
-          <button class="btn-ghost" onclick="copySummary()">Nakili Muhtasari</button>
-          <button class="btn-ghost" onclick="clearAll()">Futa Zote</button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>Orodha ya Chaguo</h2>
-        <div id="list"></div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const PICKS_KEY = "wakamilia_pro_picks_v1";
-    const API_KEY_STORAGE = "wakamilia_apisports_key";
-    let picks = JSON.parse(localStorage.getItem(PICKS_KEY) || "[]");
-    let currentImageData = "";
-
-    const sampleTopMatches = [
-      { league: "Top Match • Leo", match: "Manchester City vs Brentford", status: "LIVE 64'", score: "2 - 1", tip: "Mechi ina kasi ya mabao; angalia Over 2.5 au mwenendo wa dakika za mwisho." },
-      { league: "Top Match • Leo", match: "Real Madrid vs Sevilla", status: "19:00", score: "VS", tip: "Angalia form ya nyumbani na kikosi cha kwanza kabla ya kuweka stake." },
-      { league: "Top Match • Leo", match: "Inter Milan vs Como", status: "21:45", score: "VS", tip: "Linganisha wastani wa mabao na H2H; weka stake ndogo ya nidhamu." }
-    ];
-
-    function switchTab(tabName, btn) {
-      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("tab-" + tabName).classList.add("active");
-      btn.classList.add("active");
-    }
-
-    function renderMatches(items) {
-      const box = document.getElementById("liveList");
-      box.innerHTML = items.map(m => `
-        <div class="match-item">
-          <div>
-            <div class="meta">${m.league}</div>
-            <strong>${m.match}</strong>
-            <div class="meta">Tip ya boti: ${m.tip}</div>
-          </div>
-          <div style="text-align:right">
-            <span class="score-pill">${m.score}</span>
-            <div class="meta">${m.status}</div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    async function fetchLiveApi() {
-      const key = document.getElementById("apiKeyInput").value.trim();
-      const statusEl = document.getElementById("apiStatus");
-      if (!key) {
-        statusEl.textContent = "Weka API-Sports key yako kwanza ili kuvuta mechi za moja kwa moja za leo.";
-        return;
-      }
-      localStorage.setItem(API_KEY_STORAGE, key);
-      statusEl.textContent = "Inapakua mechi za leo...";
-      try {
-        const today = new Date().toISOString().slice(0, 10);
-        const res = await fetch(`https://v3.football.api-sports.io/fixtures?date=${today}`, {
-          headers: { "x-apisports-key": key }
-        });
-        const data = await res.json();
-        if (!data.response || !data.response.length) {
-          statusEl.textContent = "Hakuna mechi zilizorudi au key haijakubaliwa; zinaonyeshwa mechi za mfano.";
-          renderMatches(sampleTopMatches);
-          return;
+        if (data.advice) {
+            container.innerHTML += `
+                <div class="bg-amber-950/30 border border-amber-500/30 rounded-xl p-2.5 text-[11px] text-amber-200 text-left">
+                    💡 <strong>Ushauri:</strong> ${data.advice}
+                </div>
+            `;
         }
-        const mapped = data.response.slice(0, 12).map(fx => {
-          const h = fx.teams.home.name;
-          const a = fx.teams.away.name;
-          const gh = fx.goals.home ?? "-";
-          const ga = fx.goals.away ?? "-";
-          const st = fx.fixture.status.short;
-          const el = fx.fixture.status.elapsed ? ` (${fx.fixture.status.elapsed}')` : "";
-          const totalGoals = (typeof fx.goals.home === "number" && typeof fx.goals.away === "number") ? (fx.goals.home + fx.goals.away) : 0;
-          return {
-            league: fx.league.name,
-            match: `${h} vs ${a}`,
-            status: `${st}${el}`,
-            score: `${gh} - ${ga}`,
-            tip: totalGoals >= 2 ? "Mabao yameanza kuonekana; fuatilia momentum ya mchezo." : "Mechi bado ina mabao machache; subiri dalili za wazi."
-          };
+
+        drawTrainPoster(data);
+        document.getElementById('train-action-btns').style.display = 'grid';
+        document.getElementById('train-canvas-wrap').style.display = 'block';
+        log(`🚂 Treni Refu limeundwa (${matchesList.length} mechi, Odds ~${data.totalOdds})!`, true);
+    } catch (err) {
+        log("Hitilafu (Treni): " + err.message);
+        alert("Hitilafu: " + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "🚂 Unda Treni Refu (Chambua Picha Zote)";
+    }
+}
+
+function drawPoster(data) {
+    const canvas = document.getElementById('canvas-slip');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    canvas.width = 800;
+    canvas.height = 720;
+
+    ctx.fillStyle = '#050914';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#10b981';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText('ADRIAN QUANT LAB • TIKETI 2x2', 36, 54);
+
+    let y = 105;
+    const drawBlock = (title, block, color) => {
+        ctx.fillStyle = color;
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText(`${title} (Odds ~${block.totalOdds || '-'})`, 36, y);
+        y += 32;
+        (block.matches || []).slice(0, 2).forEach((m, i) => {
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 17px sans-serif';
+            ctx.fillText(`${i + 1}. ${m.home} vs ${m.away} — ${m.tip} (@${m.odds})`, 48, y);
+            y += 28;
         });
-        statusEl.textContent = `Imepakia mechi ${mapped.length} za tarehe ${today}.`;
-        renderMatches(mapped);
-      } catch (e) {
-        statusEl.textContent = "Imeshindwa kuunganisha API moja kwa moja; zinaonyeshwa mechi za mfano.";
-        renderMatches(sampleTopMatches);
-      }
-    }
+        y += 18;
+    };
 
-    function runMatchBot() {
-      const match = document.getElementById("botMatch").value.trim() || "Mechi Uliyoingiza";
-      const hAvg = parseFloat(document.getElementById("homeGoalsAvg").value) || 0;
-      const aAvg = parseFloat(document.getElementById("awayGoalsAvg").value) || 0;
-      const odds = parseFloat(document.getElementById("botOdds").value) || 0;
-      const hForm = document.getElementById("homeForm").value;
-      const aForm = document.getElementById("awayForm").value;
-      const notes = document.getElementById("botNotes").value.trim();
+    drawBlock('TIKETI 1: ULINZI WA MTAJI', data.ticket1 || {}, '#10b981');
+    drawBlock('TIKETI 2: KIBUTUA MITEGO', data.ticket2 || {}, '#f59e0b');
+}
 
-      const expectedGoals = (hAvg + aAvg);
-      let goalTip = "Angalia soko la Under/Over kwa uangalifu.";
-      if (expectedGoals >= 2.8) goalTip = "Wastani wa mabao upo juu (~" + expectedGoals.toFixed(1) + ") — soko la Over 1.5 / Over 2.5 linaweza kufaa endapo vikosi viko kamili.";
-      else if (expectedGoals > 0 && expectedGoals < 2.0) goalTip = "Wastani wa mabao ni mdogo (~" + expectedGoals.toFixed(1) + ") — mechi inaweza kuwa na mabao machache (angalia Under 2.5).";
+function drawTrainPoster(data) {
+    const canvas = document.getElementById('canvas-train');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const items = (data.trainMatches || []).slice(0, 12);
+    canvas.width = 800;
+    canvas.height = 140 + items.length * 42;
 
-      let sideTip = "Hakuna upande mmoja wenye upendeleo mkubwa wa takwimu.";
-      if (hForm === "nzuri" && aForm !== "nzuri") sideTip = "Timu ya nyumbani ina form nzuri zaidi kuliko mgeni.";
-      else if (aForm === "nzuri" && hForm !== "nzuri") sideTip = "Timu ya ugenini ina form nzuri zaidi kuliko mwenyeji.";
+    ctx.fillStyle = '#050914';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      let oddsTip = odds > 0
-        ? (odds <= 1.85 ? `Odds ${odds.toFixed(2)} ni ya wastani/salama kiasi — hakikisha stake haizidi kiwango cha nidhamu.` : `Odds ${odds.toFixed(2)} ni kubwa kiasi — punguza stake ili kulinda mtaji.`)
-        : "Weka odds ili boti ipime kiwango cha hatari.";
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(`TRENI REFU • JUMLA ODDS ~${data.totalOdds || '-'}`, 36, 50);
 
-      document.getElementById("botOutput").innerHTML = `
-        <div class="bot-box">
-          <strong>Uchambuzi wa Boti: ${match}</strong><br/>
-          • <strong>Mabao Yanayokadiriwa:</strong> ${goalTip}<br/>
-          • <strong>Hali ya Timu (Form):</strong> ${sideTip}<br/>
-          • <strong>Tathmini ya Odds &amp; Risk:</strong> ${oddsTip}<br/>
-          ${notes ? `• <strong>Maelezo Yako:</strong> ${notes}<br/>` : ""}
-          <span class="meta">Kumbuka: Uchambuzi huu unategemea data ulizotoa na si uhakika wa 100%.</span>
-        </div>
-      `;
-    }
+    let y = 95;
+    items.forEach((m, i) => {
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '16px sans-serif';
+        ctx.fillText(`${i + 1}. ${m.match} | ${m.tip} (@${m.odds})`, 36, y);
+        y += 38;
+    });
+}
 
-    function previewSelectedImage(ev) {
-      const file = ev.target.files?.[0];
-      const img = document.getElementById("imgPreview");
-      if (!file) {
-        currentImageData = "";
-        img.style.display = "none";
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        currentImageData = e.target.result;
-        img.src = currentImageData;
-        img.style.display = "block";
-      };
-      reader.readAsDataURL(file);
-    }
+function downloadCanvasPng(canvasId, filename) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+}
 
-    function savePicks() {
-      try {
-        localStorage.setItem(PICKS_KEY, JSON.stringify(picks));
-      } catch (e) {
-        alert("Picha ni kubwa sana kwa hifadhi ya browser; chagua picha ndogo zaidi.");
-      }
-    }
+function downloadPosterPng() {
+    downloadCanvasPng('canvas-slip', 'tiketi-2x2.png');
+}
 
-    function addPick() {
-      const match = document.getElementById("match").value.trim();
-      const market = document.getElementById("market").value.trim();
-      const odds = parseFloat(document.getElementById("odds").value) || 1.0;
-      const stake = parseFloat(document.getElementById("stake").value) || 0;
-      const status = document.getElementById("status").value;
-      const note = document.getElementById("note").value.trim();
+function downloadTrainPosterPng() {
+    downloadCanvasPng('canvas-train', 'treni-refu.png');
+}
 
-      if (!match || !market) {
-        alert("Weka jina la mechi na chaguo.");
-        return;
-      }
+function shareWhatsApp() {
+    if (!current2x2Data) return alert("Unda Tiketi 2x2 kwanza.");
+    const t1 = (current2x2Data.ticket1?.matches || []).map(m => `• ${m.home} vs ${m.away}: ${m.tip} (@${m.odds})`).join('\n');
+    const t2 = (current2x2Data.ticket2?.matches || []).map(m => `• ${m.home} vs ${m.away}: ${m.tip} (@${m.odds})`).join('\n');
+    const text = `🎯 *TIKETI 2x2*\n\n🛡️ *Tiketi 1 (Odds ~${current2x2Data.ticket1?.totalOdds})*\n${t1}\n\n🔨 *Tiketi 2 (Odds ~${current2x2Data.ticket2?.totalOdds})*\n${t2}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+}
 
-      picks.unshift({
-        id: Date.now(),
-        match,
-        market,
-        odds,
-        stake,
-        status,
-        note,
-        image: currentImageData,
-        date: new Date().toLocaleDateString("sw-TZ")
-      });
-
-      savePicks();
-      document.getElementById("match").value = "";
-      document.getElementById("market").value = "";
-      document.getElementById("odds").value = "";
-      document.getElementById("stake").value = "";
-      document.getElementById("note").value = "";
-      document.getElementById("matchImage").value = "";
-      document.getElementById("imgPreview").style.display = "none";
-      currentImageData = "";
-      renderPicks();
-    }
-
-    function updateStatus(id, newStatus) {
-      picks = picks.map(p => p.id === id ? { ...p, status: newStatus } : p);
-      savePicks();
-      renderPicks();
-    }
-
-    function deletePick(id) {
-      picks = picks.filter(p => p.id !== id);
-      savePicks();
-      renderPicks();
-    }
-
-    function clearAll() {
-      if (!picks.length) return;
-      if (confirm("Futa chaguo zote?")) {
-        picks = [];
-        savePicks();
-        renderPicks();
-      }
-    }
-
-    function renderStats() {
-      const total = picks.length;
-      const wins = picks.filter(p => p.status === "Imeshinda").length;
-      const losses = picks.filter(p => p.status === "Imepotea").length;
-      const decided = wins + losses;
-      const winRate = decided > 0 ? Math.round((wins / decided) * 100) : 0;
-      const totalStake = picks.reduce((s, p) => s + (p.stake || 0), 0);
-      const net = picks.reduce((s, p) => {
-        if (p.status === "Imeshinda") return s + ((p.stake || 0) * ((p.odds || 1) - 1));
-        if (p.status === "Imepotea") return s - (p.stake || 0);
-        return s;
-      }, 0);
-
-      document.getElementById("stTotal").textContent = total;
-      document.getElementById("stWinRate").textContent = winRate + "%";
-      document.getElementById("stStake").textContent = totalStake.toFixed(2);
-      const netEl = document.getElementById("stNet");
-      netEl.textContent = (net >= 0 ? "+" : "") + net.toFixed(2);
-      netEl.style.color = net >= 0 ? "var(--win)" : "var(--loss)";
-    }
-
-    function renderPicks() {
-      renderStats();
-      const list = document.getElementById("list");
-      if (!picks.length) {
-        list.innerHTML = `<p class="meta">Hakuna chaguo zilizohifadhiwa bado.</p>`;
-        return;
-      }
-      list.innerHTML = picks.map(p => {
-        const cls = p.status === "Imeshinda" ? "win" : p.status === "Imepotea" ? "loss" : "";
-        return `
-          <div class="card ${cls}">
-            <div class="card-top">
-              <span>${p.match} • ${p.market}</span>
-              <span>${p.status}</span>
-            </div>
-            <div class="meta">Odds: <strong>${Number(p.odds).toFixed(2)}</strong> | Stake: <strong>${Number(p.stake).toFixed(2)}</strong> | ${p.date}</div>
-            <div class="meta">${p.note || "Hakuna maelezo"}</div>
-            ${p.image ? `<img class="match-img" src="${p.image}" alt="Picha ya mechi" />` : ""}
-            <div class="actions">
-              <button class="mini-btn mini-win" onclick="updateStatus(${p.id}, 'Imeshinda')">Imeshinda</button>
-              <button class="mini-btn mini-loss" onclick="updateStatus(${p.id}, 'Imepotea')">Imepotea</button>
-              <button class="mini-btn mini-del" onclick="deletePick(${p.id})">Futa</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function copySummary() {
-      if (!picks.length) return alert("Hakuna chaguo za kunakili.");
-      const lines = picks.slice(0, 10).map((p, i) => `${i + 1}. ${p.match} | ${p.market} (@${Number(p.odds).toFixed(2)}) - ${p.status}`);
-      navigator.clipboard?.writeText("Muhtasari wa Wakamilia Hub Pro:\n" + lines.join("\n"));
-      alert("Muhtasari umenakiliwa!");
-    }
-
-    const savedKey = localStorage.getItem(API_KEY_STORAGE);
-    if (savedKey) document.getElementById("apiKeyInput").value = savedKey;
-    renderMatches(sampleTopMatches);
-    renderPicks();
-  </script>
-</body>
-</html>
+function shareTrainWhatsApp() {
+    if (!currentTrainData) return alert("Unda Treni Refu kwanza.");
+    const lines = (currentTrainData.trainMatches || []).map((m, i) => `${i + 1}. ${m.match} — ${m.tip} (@${m.odds})`).join('\n');
+    const text = `🚂 *TRENI REFU (Odds ~${currentTrainData.totalOdds})*\n\n${lines}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+}
