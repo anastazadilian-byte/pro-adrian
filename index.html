@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wakamilia Quant Hub • Data Bot &amp; Live</title>
+  <title>Wakamilia Hub • Live &amp; API Ninjas Bot</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
@@ -21,428 +21,325 @@
     <div class="flex items-center gap-2.5">
       <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
       <div>
-        <h1 class="text-sm font-black tracking-wider text-white">WAKAMILIA QUANT BOT</h1>
-        <p class="text-[10px] text-emerald-400 font-bold uppercase">Uchambuzi wa Data Halisi • Si Majina ya Timu</p>
+        <h1 class="text-sm font-black tracking-wider text-white">WAKAMILIA QUANT HUB</h1>
+        <p class="text-[10px] text-emerald-400 font-bold uppercase">Live Embed + API Ninjas Data Bot</p>
       </div>
     </div>
     <button type="button" onclick="toggleSettings()" class="text-xs bg-[#0c1428] border border-slate-700 hover:border-emerald-500 text-slate-200 font-bold px-3 py-1.5 rounded-xl cursor-pointer">
-      ⚙️ API Key
+      ⚙️ Ninja API Key
     </button>
   </header>
 
-  <!-- MIPANGILIO YA API KEY -->
+  <!-- API NINJAS KEY BOX -->
   <div id="settings-box" style="display:none;" class="m-3.5 p-4 card-box rounded-2xl space-y-3 border border-emerald-500/40">
     <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-      <span class="text-xs font-black text-emerald-400 uppercase">Mipangilio ya API Key</span>
+      <span class="text-xs font-black text-emerald-400 uppercase">Weka API Ninjas Key Yako</span>
       <button type="button" onclick="toggleSettings()" class="text-xs text-slate-400 font-bold cursor-pointer">Funga ✕</button>
     </div>
     <div>
-      <label class="text-[11px] text-slate-300 font-bold block mb-1">API-Sports Key (kwa Livescore &amp; Fixtures):</label>
-      <input id="key-apisports" type="password" placeholder="Weka API-Sports key yako hapa" class="w-full bg-[#050914] border border-slate-700 rounded-xl p-2.5 text-xs text-white" />
+      <label class="text-[11px] text-slate-300 font-bold block mb-1">API Ninjas Key (Header: X-Api-Key):</label>
+      <input id="key-ninja" type="password" placeholder="Bandika API Ninjas key yako hapa" class="w-full bg-[#050914] border border-slate-700 rounded-xl p-2.5 text-xs text-white" />
     </div>
-    <button type="button" onclick="saveKeys()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-xl text-xs cursor-pointer">
-      Hifadhi API Key
+    <button type="button" onclick="saveNinjaKey()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-xl text-xs cursor-pointer">
+      Hifadhi Ninja Key
     </button>
   </div>
 
   <!-- TABS -->
   <div class="grid grid-cols-3 gap-1.5 p-2 bg-[#080f21] border-b border-slate-800 text-xs font-bold sticky top-[57px] z-30">
-    <button type="button" id="tab-livebot" onclick="switchTab('livebot')" class="tab-active py-2 rounded-xl cursor-pointer">📡 Live &amp; Boti ya Data</button>
-    <button type="button" id="tab-calcbot" onclick="switchTab('calcbot')" class="tab-inactive py-2 rounded-xl cursor-pointer">🧮 Boti ya Namba</button>
+    <button type="button" id="tab-live" onclick="switchTab('live')" class="tab-active py-2 rounded-xl cursor-pointer">🔴 Live</button>
+    <button type="button" id="tab-bot" onclick="switchTab('bot')" class="tab-inactive py-2 rounded-xl cursor-pointer">🤖 Boti (Ninja Data)</button>
     <button type="button" id="tab-standings" onclick="switchTab('standings')" class="tab-inactive py-2 rounded-xl cursor-pointer">📊 Msimamo</button>
   </div>
 
-  <!-- TAB 1: LIVE FIXTURES + BOTI YA UCHAMBUZI WA DATA -->
-  <div id="view-livebot" class="p-3.5 space-y-4">
+  <!-- TAB 1: LIVE SCOREBAT (KAMA PICHA) -->
+  <div id="view-live" class="p-3.5 space-y-3">
+    <div class="flex justify-between items-center">
+      <div>
+        <h2 class="text-xs font-black uppercase text-emerald-400">LiveScores Mubashara</h2>
+        <p class="text-[10px] text-slate-400">Muonekano wa mechi na ratiba za moja kwa moja:</p>
+      </div>
+      <span class="text-[10px] bg-red-950 text-red-400 border border-red-800/60 font-bold px-2.5 py-0.5 rounded-full animate-pulse">
+        ● LIVE NOW
+      </span>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden border border-slate-800 bg-[#0c1428] shadow-2xl">
+      <iframe
+        src="https://www.scorebat.com/embed/livescore/"
+        frameborder="0"
+        width="100%"
+        height="750"
+        style="width:100%;height:750px;border:none;background:#050914;">
+      </iframe>
+    </div>
+  </div>
+
+  <!-- TAB 2: BOTI YA UCHAMBUZI KWA DATA YA API NINJAS -->
+  <div id="view-bot" style="display:none;" class="p-3.5 space-y-4">
     <div class="card-box p-4 rounded-2xl space-y-3">
-      <div class="flex flex-wrap justify-between items-center gap-2">
-        <h2 class="text-xs font-black uppercase text-emerald-400">Vuta Mechi Halisi za Siku</h2>
-        <span id="cache-badge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">Hakuna data iliyovutwa</span>
-      </div>
+      <h2 class="text-xs font-black uppercase text-emerald-400">Vuta Mechi Kutoka API Ninjas &amp; Chambua</h2>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <input id="fixture-date" type="date" class="bg-[#050914] border border-slate-700 rounded-xl p-2 text-xs text-white" />
-        <button type="button" onclick="fetchLiveFixtures(false)" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2 px-3 rounded-xl text-xs cursor-pointer">
-          🔄 Pakua Mechi (Tumia Cache)
-        </button>
-        <button type="button" onclick="fetchLiveFixtures(true)" class="bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">
-          ⚡ Vuta Upya Kwenye API
+        <select id="ninja-league" class="bg-[#050914] border border-slate-700 rounded-xl p-2 text-xs text-white font-bold">
+          <option value="epl">Premier League (epl)</option>
+          <option value="laliga">La Liga (laliga)</option>
+          <option value="seriea">Serie A (seriea)</option>
+          <option value="bundesliga">Bundesliga (bundesliga)</option>
+          <option value="ligue1">Ligue 1 (ligue1)</option>
+          <option value="ucl">Champions League (ucl)</option>
+          <option value="uel">Europa League (uel)</option>
+        </select>
+        <input id="ninja-date" type="date" class="bg-[#050914] border border-slate-700 rounded-xl p-2 text-xs text-white" />
+        <button type="button" onclick="loadNinjaMatches()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2 px-3 rounded-xl text-xs cursor-pointer">
+          🔄 Vuta Mechi
         </button>
       </div>
-      <p id="live-status" class="text-[11px] text-slate-400">Weka API-Sports key kwenye ⚙️ API Key kisha bonyeza Pakua Mechi.</p>
+      <p id="ninja-status" class="text-[11px] text-slate-400">Weka Ninja API Key kisha chagua ligi/tarehe na bonyeza Vuta Mechi.</p>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div class="card-box p-4 rounded-2xl space-y-2.5">
-        <h3 class="text-xs font-black uppercase text-slate-200">Orodha ya Mechi Zilizovutwa (Gusa Kuchambua)</h3>
-        <div id="fixtures-list" class="space-y-2 max-h-[420px] overflow-y-auto text-xs text-slate-400">
-          Hakuna mechi bado.
+      <div class="card-box p-4 rounded-2xl space-y-2">
+        <h3 class="text-xs font-black uppercase text-slate-200">Mechi Zilizopatikana (Gusa Kuchambua)</h3>
+        <div id="ninja-matches-list" class="space-y-2 max-h-[420px] overflow-y-auto text-xs text-slate-400">
+          Hakuna mechi zilizovutwa bado.
         </div>
       </div>
 
-      <div class="card-box p-4 rounded-2xl space-y-3 border border-emerald-500/30">
-        <h3 class="text-xs font-black uppercase text-emerald-400">🤖 Uchambuzi wa Boti Kwa Data Halisi</h3>
-        <div id="selected-bot-output" class="bg-[#050914] border border-slate-800 rounded-xl p-3 text-xs text-slate-300 space-y-2">
-          Chagua mechi yoyote upande wa kushoto ili boti isome hali ya mchezo, mabao, na nafasi kwenye msimamo kabla ya kutoa tip.
+      <div class="card-box p-4 rounded-2xl space-y-2.5 border border-emerald-500/30">
+        <h3 class="text-xs font-black uppercase text-emerald-400">🤖 Uchambuzi wa Boti Kwa Data</h3>
+        <div id="ninja-bot-result" class="bg-[#050914] border border-slate-800 rounded-xl p-3 text-xs text-slate-300 space-y-2">
+          Bonyeza mechi upande wa kushoto ili boti isome hali ya mchezo, mabao (kama yapo), na nafasi za timu kwenye msimamo.
         </div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 2: BOTI YA NAMBA ZA MECHI (BILA KUTEGEMEA JINA LA TIMU) -->
-  <div id="view-calcbot" style="display:none;" class="p-3.5 space-y-4">
-    <div class="card-box p-4 rounded-2xl space-y-3">
-      <h2 class="text-xs font-black uppercase text-amber-400">Uchambuzi wa Takwimu Nambari Ulizoingiza</h2>
-      <p class="text-[11px] text-slate-400">Boti inapima namba ulizoingiza tu (mabao ya mechi 5 zilizopita, nafasi kwenye ligi, na odds) bila kutumia dhana ya jina la timu.</p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <input id="num-match" type="text" placeholder="Jina la mechi (rejea tu, mfano: Timu A vs Timu B)" class="bg-[#050914] border border-slate-700 rounded-xl p-2.5 text-xs text-white" />
-        <input id="num-odds" type="number" step="0.01" min="1.01" placeholder="Odds ya soko (mfano: 1.65)" class="bg-[#050914] border border-slate-700 rounded-xl p-2.5 text-xs text-white" />
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <input id="num-h-gf5" type="number" min="0" placeholder="Home mabao 5 mechi" class="bg-[#050914] border border-slate-700 rounded-xl p-2.5 text-xs text-white" />
-        <input id="num-h-ga5" type="number" min="0" placeholder="Home kufungwa 5 mechi" class="bg-[#050914] border border-slate-700 rounded-xl p-2.5 text-xs text-white" />
-        <input id="num-a-gf5" type="number" min="0" placeholder="Away mabao 5 mechi" class="bg-[#050914] border border-slate-700 rounded-xl p-2.5 text-xs text-white" />
-        <input id="num-a-ga5" type="number" min="0" placeholder="Away kufungwa 5 mechi" class="bg-[#050914] border border-slate-700 rounded-xl p-2.5 text-xs text-white" />
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <input id="num-h-rank" type="number" min="1" placeholder="Nafasi Home ligini (mfano: 2)" class="bg-[#050914] border border-slate-700 rounded-xl p-2.5 text-xs text-white" />
-        <input id="num-a-rank" type="number" min="1" placeholder="Nafasi Away ligini (mfano: 14)" class="bg-[#050914] border border-slate-700 rounded-xl p-2.5 text-xs text-white" />
-      </div>
-      <button type="button" onclick="runNumericBot()" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-2.5 rounded-xl text-xs cursor-pointer">
-        Chambua Kwa Namba Hizi
-      </button>
-      <div id="numeric-bot-output" class="bg-[#050914] border border-slate-800 rounded-xl p-3 text-xs text-slate-300">
-        Ingiza namba za mechi kisha bonyeza Chambua Kwa Namba Hizi.
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 3: MSIMAMO WA LIGI -->
+  <!-- TAB 3: MSIMAMO WA LIGI (API NINJAS) -->
   <div id="view-standings" style="display:none;" class="p-3.5 space-y-3">
-    <div class="flex justify-between items-center">
-      <h2 class="text-xs font-black uppercase text-emerald-400">Msimamo wa Ligi</h2>
-      <select id="sel-league" onchange="loadStandingsTable(this.value)" class="bg-[#0c1428] border border-slate-700 text-emerald-400 rounded-xl px-3 py-1.5 text-xs font-bold">
-        <option value="eng.1">Premier League</option>
-        <option value="ita.1">Serie A</option>
-        <option value="esp.1">La Liga</option>
-        <option value="ger.1">Bundesliga</option>
-        <option value="fra.1">Ligue 1</option>
-      </select>
+    <div class="flex justify-between items-center gap-2">
+      <h2 class="text-xs font-black uppercase text-emerald-400">Msimamo wa Ligi (API Ninjas)</h2>
+      <div class="flex gap-2">
+        <select id="standings-league" class="bg-[#0c1428] border border-slate-700 text-emerald-400 rounded-xl px-2.5 py-1.5 text-xs font-bold">
+          <option value="epl">EPL</option>
+          <option value="laliga">La Liga</option>
+          <option value="seriea">Serie A</option>
+          <option value="bundesliga">Bundesliga</option>
+          <option value="ligue1">Ligue 1</option>
+        </select>
+        <button type="button" onclick="loadNinjaStandings()" class="bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs cursor-pointer">
+          Pakua
+        </button>
+      </div>
     </div>
-    <div class="rounded-2xl border border-slate-800 bg-[#0c1428] overflow-hidden text-xs">
-      <div class="grid grid-cols-12 gap-1 p-2.5 bg-[#080f21] border-b border-slate-800 text-[10px] font-black text-slate-400 uppercase">
-        <span class="col-span-1 text-center">#</span>
-        <span class="col-span-7">Timu</span>
-        <span class="col-span-2 text-center">GD</span>
-        <span class="col-span-2 text-center text-emerald-400">Pts</span>
-      </div>
-      <div id="table-rows" class="divide-y divide-slate-800/60 max-h-[480px] overflow-y-auto">
-        <div class="text-center py-6 text-slate-500">Inapakia msimamo...</div>
-      </div>
+    <p id="ninja-standings-status" class="text-[11px] text-slate-400">Bonyeza Pakua ili kuvuta jedwali la msimamo.</p>
+    <div id="ninja-standings-rows" class="rounded-2xl border border-slate-800 bg-[#0c1428] p-3 text-xs text-slate-300 space-y-1.5">
+      Hakuna data ya msimamo bado.
     </div>
   </div>
 
 </div>
 
 <script>
-const APISPORTS_STORAGE_KEY = "wakamilia_apisports_key_v1";
-const FIXTURES_CACHE_PREFIX = "wakamilia_fixtures_cache_";
-const LEAGUES = ["eng.1", "ita.1", "esp.1", "ger.1", "fra.1"];
-let standingsCache = {};
-let fetchedFixtures = [];
+const NINJA_KEY_STORAGE = "wakamilia_ninjas_key_v1";
+let ninjaMatches = [];
+let ninjaStandings = [];
 
-const todayStr = new Date().toISOString().slice(0, 10);
-document.getElementById("fixture-date").value = todayStr;
-document.getElementById("key-apisports").value = localStorage.getItem(APISPORTS_STORAGE_KEY) || "";
+document.getElementById("ninja-date").value = new Date().toISOString().slice(0, 10);
+document.getElementById("key-ninja").value = localStorage.getItem(NINJA_KEY_STORAGE) || "";
 
 function toggleSettings() {
   const box = document.getElementById("settings-box");
   box.style.display = box.style.display === "none" ? "block" : "none";
 }
 
-function saveKeys() {
-  const k = document.getElementById("key-apisports").value.trim();
-  localStorage.setItem(APISPORTS_STORAGE_KEY, k);
-  alert("API Key imehifadhiwa kwenye browser yako.");
+function saveNinjaKey() {
+  const key = document.getElementById("key-ninja").value.trim();
+  localStorage.setItem(NINJA_KEY_STORAGE, key);
+  alert("Ninja API Key imehifadhiwa.");
   toggleSettings();
 }
 
+function getNinjaKey() {
+  return (document.getElementById("key-ninja").value || localStorage.getItem(NINJA_KEY_STORAGE) || "").trim();
+}
+
 function switchTab(tab) {
-  ["livebot", "calcbot", "standings"].forEach(t => {
+  ["live", "bot", "standings"].forEach(t => {
     document.getElementById("view-" + t).style.display = t === tab ? "block" : "none";
     document.getElementById("tab-" + t).className = t === tab ? "tab-active py-2 rounded-xl cursor-pointer" : "tab-inactive py-2 rounded-xl cursor-pointer";
   });
-  if (tab === "standings") loadStandingsTable(document.getElementById("sel-league").value);
 }
 
-async function fetchStandingsForSlug(slug) {
-  if (standingsCache[slug]) return standingsCache[slug];
+async function ninjaGet(pathWithQuery) {
+  const key = getNinjaKey();
+  if (!key) {
+    throw new Error("Tafadhali weka API Ninjas Key kwenye ⚙️ Ninja API Key kwanza.");
+  }
+  const res = await fetch(`https://api.api-ninjas.com${pathWithQuery}`, {
+    method: "GET",
+    headers: { "X-Api-Key": key }
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.error || `API imerudisha hali ${res.status}`);
+  }
+  return data;
+}
+
+async function loadNinjaMatches() {
+  const league = document.getElementById("ninja-league").value;
+  const date = document.getElementById("ninja-date").value;
+  const statusEl = document.getElementById("ninja-status");
+  const listEl = document.getElementById("ninja-matches-list");
+
+  statusEl.textContent = "Inavuta mechi kutoka API Ninjas...";
   try {
-    const res = await fetch(`https://site.api.espn.com/apis/v2/sports/soccer/${slug}/standings`);
-    if (!res.ok) return null;
-    const json = await res.json();
-    const entries = json?.children?.[0]?.standings?.entries || [];
-    const parsed = entries.map(item => {
-      const stats = item.stats || [];
-      const getVal = name => stats.find(s => s.name === name)?.value ?? null;
-      return {
-        name: item.team?.displayName || "",
-        rank: getVal("rank"),
-        points: getVal("points"),
-        gd: getVal("goalDifference")
-      };
-    });
-    standingsCache[slug] = parsed;
-    return parsed;
-  } catch (e) {
-    return null;
-  }
-}
+    const params = new URLSearchParams({ league });
+    if (date) params.append("date", date);
 
-async function preloadAllStandings() {
-  for (const slug of LEAGUES) {
-    await fetchStandingsForSlug(slug);
-  }
-}
+    const data = await ninjaGet(`/v1/soccermatches?${params.toString()}`);
+    ninjaMatches = Array.isArray(data) ? data : [];
 
-function findTeamStandings(teamName) {
-  if (!teamName) return null;
-  const target = teamName.toLowerCase().trim();
-  for (const slug of Object.keys(standingsCache)) {
-    const rows = standingsCache[slug] || [];
-    const exactOrPartial = rows.find(r => {
-      const rName = r.name.toLowerCase();
-      return rName === target || rName.includes(target) || target.includes(rName);
-    });
-    if (exactOrPartial) return { ...exactOrPartial, leagueSlug: slug };
-  }
-  return null;
-}
-
-async function loadStandingsTable(slug) {
-  const container = document.getElementById("table-rows");
-  container.innerHTML = `<div class="text-center py-6 text-slate-400">Inapakia msimamo...</div>`;
-  const rows = await fetchStandingsForSlug(slug);
-  if (!rows || !rows.length) {
-    container.innerHTML = `<div class="text-center py-6 text-red-400">Imeshindwa kupakua msimamo kwa sasa.</div>`;
-    return;
-  }
-  container.innerHTML = rows.map(r => `
-    <div class="grid grid-cols-12 gap-1 p-2 items-center text-[11px]">
-      <span class="col-span-1 text-center font-bold text-slate-400">#${r.rank ?? "-"}</span>
-      <span class="col-span-7 font-bold text-white truncate">${r.name}</span>
-      <span class="col-span-2 text-center text-slate-300">${r.gd > 0 ? "+" + r.gd : (r.gd ?? "-")}</span>
-      <span class="col-span-2 text-center font-black text-emerald-400">${r.points ?? "-"}</span>
-    </div>
-  `).join("");
-}
-
-async function fetchLiveFixtures(forceFresh = false) {
-  const dateVal = document.getElementById("fixture-date").value || todayStr;
-  const cacheKey = FIXTURES_CACHE_PREFIX + dateVal;
-  const apiKey = (document.getElementById("key-apisports").value || localStorage.getItem(APISPORTS_STORAGE_KEY) || "").trim();
-  const statusEl = document.getElementById("live-status");
-  const badgeEl = document.getElementById("cache-badge");
-
-  await preloadAllStandings();
-
-  if (!forceFresh) {
-    const cachedRaw = localStorage.getItem(cacheKey);
-    if (cachedRaw) {
-      try {
-        const cached = JSON.parse(cachedRaw);
-        fetchedFixtures = cached.items || [];
-        renderFixturesList();
-        badgeEl.textContent = `Cache (${dateVal})`;
-        statusEl.textContent = `Imeonyesha mechi ${fetchedFixtures.length} zilizohifadhiwa kwenye cache kwa tarehe ${dateVal}.`;
-        return;
-      } catch (e) {}
-    }
-  }
-
-  if (!apiKey) {
-    statusEl.textContent = "Hakuna API-Sports key iliyowekwa. Bonyeza ⚙️ API Key juu na uweke key yako.";
-    return;
-  }
-
-  statusEl.textContent = `Inavuta mechi za ${dateVal} kutoka API-Sports...`;
-  try {
-    const res = await fetch(`https://v3.football.api-sports.io/fixtures?date=${encodeURIComponent(dateVal)}`, {
-      headers: { "x-apisports-key": apiKey }
-    });
-    const data = await res.json();
-
-    if (data.errors && Object.keys(data.errors).length > 0) {
-      const errText = JSON.stringify(data.errors);
-      statusEl.textContent = `API imerudisha ujumbe: ${errText}`;
+    if (!ninjaMatches.length) {
+      listEl.innerHTML = `<div class="text-center py-6 text-slate-400">Hakuna mechi zilizorudi kwa ligi/tarehe hii.</div>`;
+      statusEl.textContent = "Hakuna mechi zilizopatikana kwa vigezo vilivyochaguliwa.";
       return;
     }
 
-    const list = Array.isArray(data.response) ? data.response : [];
-    fetchedFixtures = list;
-    localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), items: list }));
+    listEl.innerHTML = ninjaMatches.map((m, idx) => {
+      const home = m?.home_team?.name || "Home";
+      const away = m?.away_team?.name || "Away";
+      const st = m?.status || "unknown";
+      const hs = typeof m?.home_score === "number" ? m.home_score : null;
+      const as = typeof m?.away_score === "number" ? m.away_score : null;
+      const scoreText = (hs !== null && as !== null) ? `${hs} - ${as}` : st.toUpperCase();
 
-    renderFixturesList();
-    badgeEl.textContent = `Live API (${dateVal})`;
-    statusEl.textContent = `Imepakia mechi ${list.length} kwa tarehe ${dateVal}. Gusa mechi yoyote kuichambua kwa data.`;
+      return `
+        <button type="button" onclick="analyzeNinjaMatch(${idx})" class="w-full text-left bg-[#050914] hover:border-emerald-500 border border-slate-800 rounded-xl p-2.5 transition cursor-pointer">
+          <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
+            <span>${(m?.league || league).toUpperCase()} • ${m?.date || ""}</span>
+            <span class="font-bold text-emerald-400">${st}</span>
+          </div>
+          <div class="flex justify-between items-center gap-2">
+            <span class="font-bold text-white text-xs truncate">${home} vs ${away}</span>
+            <span class="text-xs font-black px-2 py-0.5 rounded bg-slate-800 text-amber-300">${scoreText}</span>
+          </div>
+        </button>
+      `;
+    }).join("");
+
+    statusEl.textContent = `Imepakia mechi ${ninjaMatches.length}. Gusa mechi yoyote upande wa kushoto kuichambua.`;
   } catch (err) {
-    statusEl.textContent = `Hitilafu wakati wa kuvuta data: ${err.message}`;
+    statusEl.textContent = `Hitilafu: ${err.message}`;
   }
 }
 
-function renderFixturesList() {
-  const listEl = document.getElementById("fixtures-list");
-  if (!fetchedFixtures.length) {
-    listEl.innerHTML = `<div class="text-center py-6 text-slate-400">Hakuna mechi zilizopatikana kwa tarehe hii.</div>`;
-    return;
+async function loadNinjaStandings() {
+  const league = document.getElementById("standings-league").value;
+  const statusEl = document.getElementById("ninja-standings-status");
+  const rowsEl = document.getElementById("ninja-standings-rows");
+
+  statusEl.textContent = "Inavuta msimamo kutoka API Ninjas...";
+  try {
+    const data = await ninjaGet(`/v1/soccerstandings?league=${encodeURIComponent(league)}`);
+    ninjaStandings = Array.isArray(data) ? data : [];
+
+    if (!ninjaStandings.length) {
+      rowsEl.innerHTML = `<div class="text-slate-400">Hakuna jedwali la msimamo lililorudi.</div>`;
+      statusEl.textContent = "Hakuna data ya msimamo kwa ligi hii.";
+      return;
+    }
+
+    rowsEl.innerHTML = ninjaStandings.map((row, idx) => {
+      const teamName = row?.team?.name || row?.team_name || row?.club || "Timu";
+      const rank = row?.rank ?? row?.position ?? (idx + 1);
+      const pts = row?.points ?? row?.pts ?? "-";
+      const gd = row?.goal_difference ?? row?.gd ?? "-";
+      return `
+        <div class="flex justify-between items-center py-1.5 border-b border-slate-800/70 text-[11px]">
+          <span class="font-bold text-white"><span class="text-slate-400 mr-2">#${rank}</span>${teamName}</span>
+          <span class="text-slate-300">GD: ${gd} • <strong class="text-emerald-400">${pts} pts</strong></span>
+        </div>
+      `;
+    }).join("");
+
+    statusEl.textContent = `Imepakia timu ${ninjaStandings.length} kwenye msimamo wa ${league.toUpperCase()}.`;
+  } catch (err) {
+    statusEl.textContent = `Hitilafu: ${err.message}`;
   }
-
-  listEl.innerHTML = fetchedFixtures.slice(0, 40).map((fx, i) => {
-    const home = fx?.teams?.home?.name || "Home";
-    const away = fx?.teams?.away?.name || "Away";
-    const league = fx?.league?.name || "Ligi";
-    const gh = typeof fx?.goals?.home === "number" ? fx.goals.home : "-";
-    const ga = typeof fx?.goals?.away === "number" ? fx.goals.away : "-";
-    const st = fx?.fixture?.status?.short || "NS";
-    const min = fx?.fixture?.status?.elapsed;
-
-    return `
-      <button type="button" onclick="analyzeFixtureByIndex(${i})" class="w-full text-left bg-[#050914] hover:border-emerald-500 border border-slate-800 rounded-xl p-2.5 transition cursor-pointer">
-        <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
-          <span class="truncate">${league}</span>
-          <span class="font-bold text-emerald-400">${st}${min ? ` (${min}')` : ""}</span>
-        </div>
-        <div class="flex justify-between items-center gap-2">
-          <span class="font-bold text-white text-xs truncate">${home} vs ${away}</span>
-          <span class="text-xs font-black px-2 py-0.5 rounded bg-slate-800 text-amber-300">${gh} - ${ga}</span>
-        </div>
-      </button>
-    `;
-  }).join("");
 }
 
-function analyzeFixtureByIndex(index) {
-  const fx = fetchedFixtures[index];
-  if (!fx) return;
+function findStandingForTeam(teamName) {
+  if (!teamName || !Array.isArray(ninjaStandings) || !ninjaStandings.length) return null;
+  const target = teamName.toLowerCase().trim();
+  return ninjaStandings.find(row => {
+    const name = (row?.team?.name || row?.team_name || row?.club || "").toLowerCase();
+    return name === target || name.includes(target) || target.includes(name);
+  }) || null;
+}
 
-  const home = fx?.teams?.home?.name || "Home";
-  const away = fx?.teams?.away?.name || "Away";
-  const league = fx?.league?.name || "Ligi";
-  const statusShort = fx?.fixture?.status?.short || "NS";
-  const elapsed = fx?.fixture?.status?.elapsed;
-  const gh = typeof fx?.goals?.home === "number" ? fx.goals.home : null;
-  const ga = typeof fx?.goals?.away === "number" ? fx.goals.away : null;
+function analyzeNinjaMatch(index) {
+  const m = ninjaMatches[index];
+  if (!m) return;
 
-  const hStand = findTeamStandings(home);
-  const aStand = findTeamStandings(away);
+  const home = m?.home_team?.name || "Home";
+  const away = m?.away_team?.name || "Away";
+  const status = m?.status || "unknown";
+  const hs = typeof m?.home_score === "number" ? m.home_score : null;
+  const as = typeof m?.away_score === "number" ? m.away_score : null;
 
-  const dataNotes = [];
-  const warnings = [];
-  let tip = "Subiri data zaidi za mchezo kabla ya kuweka chaguo.";
+  const facts = [];
+  const limits = [];
+  let tip = "Subiri data kamili za mchezo kabla ya kuchagua soko.";
 
-  if (gh !== null && ga !== null) {
-    const totalGoals = gh + ga;
-    dataNotes.push(`Mabao yaliyopo: ${home} ${gh} - ${ga} ${away} (Jumla: ${totalGoals}).`);
-    if (["1H", "2H", "HT", "LIVE"].includes(statusShort)) {
-      dataNotes.push(`Hali ya mchezo: ${statusShort}${elapsed ? ` dakika ya ${elapsed}'` : ""}.`);
-      if (totalGoals >= 2) {
-        tip = `Data ya mabao inaonyesha mabao ${totalGoals} tayari yamefungwa — angalia soko linalolingana na kasi ya mabao badala ya kukisia mshindi pekee.`;
-      } else if (elapsed && elapsed >= 65 && totalGoals === 0) {
-        tip = `Dakika ya ${elapsed}' bado 0-0 — data ya sasa inaonyesha ukame wa mabao; chunga hatari ya Under/Over ya dakika za mwisho.`;
-      } else {
-        tip = `Mechi inaendelea (${gh}-${ga}) — fuatilia kama mabao yataongezeka kabla ya kuchagua soko.`;
-      }
-    } else if (statusShort === "NS") {
-      dataNotes.push("Mechi bado haijaanza (NS); mabao ni 0-0.");
-    } else {
-      dataNotes.push(`Mchezo upo kwenye hali ya ${statusShort}.`);
+  facts.push(`Mechi: ${home} vs ${away} (Hali: ${status}).`);
+
+  if (hs !== null && as !== null) {
+    const totalGoals = hs + as;
+    facts.push(`Mabao yaliyorekodiwa: ${home} ${hs} - ${as} ${away} (Jumla: ${totalGoals}).`);
+    if (status === "final") {
+      tip = `Mchezo umekamilika (${hs}-${as}) — tumia matokeo haya kurekodi uhalisia wa takwimu, si kwa mechi mpya.`;
+    } else if (status === "in_progress") {
+      tip = `Kuna mabao ${totalGoals} yaliyorudi kwenye data — kagua kasi ya mabao kabla ya kuamua.`;
     }
   } else {
-    warnings.push("API haikurudisha idadi kamili ya mabao kwa mechi hii.");
+    limits.push("Idadi ya mabao ya sasa haikurudi kwenye jibu la API (kwa mechi zinazoendelea kwenye Free plan ya API Ninjas, data ya live score/dakika huwekwa kwa mpango wa kulipia).");
+    if (status === "scheduled") {
+      tip = "Mechi bado haijaanza (scheduled) — angalia nafasi za timu kwenye msimamo na vikosi kabla ya mchezo.";
+    }
   }
 
-  if (hStand && aStand && typeof hStand.rank === "number" && typeof aStand.rank === "number") {
-    dataNotes.push(`Msimamo wa ligi: ${hStand.name} (#${hStand.rank}, ${hStand.points} pts, GD ${hStand.gd}) vs ${aStand.name} (#${aStand.rank}, ${aStand.points} pts, GD ${aStand.gd}).`);
-    if (statusShort === "NS") {
-      const rankGap = Math.abs(hStand.rank - aStand.rank);
-      if (rankGap >= 6) {
-        const betterTeam = hStand.rank < aStand.rank ? hStand.name : aStand.name;
-        tip = `Kwa data ya msimamo pekee, ${betterTeam} ana nafasi bora zaidi (#${Math.min(hStand.rank, aStand.rank)} vs #${Math.max(hStand.rank, aStand.rank)}); thibitisha vikosi na majeraha kabla ya kuamua.`;
-      } else {
-        tip = `Timu ziko karibu kwenye msimamo (tofauti ya nafasi ${rankGap}) — data ya msimamo peke yake haionyeshi upendeleo mkubwa.`;
-      }
+  const hRow = findStandingForTeam(home);
+  const aRow = findStandingForTeam(away);
+  if (hRow && aRow) {
+    const hRank = hRow?.rank ?? hRow?.position;
+    const aRank = aRow?.rank ?? aRow?.position;
+    const hPts = hRow?.points ?? hRow?.pts;
+    const aPts = aRow?.points ?? aRow?.pts;
+    facts.push(`Msimamo uliovutwa: ${home} (#${hRank}, ${hPts} pts) vs ${away} (#${aRank}, ${aPts} pts).`);
+    if (typeof hRank === "number" && typeof aRank === "number" && Math.abs(hRank - aRank) >= 5) {
+      const leader = hRank < aRank ? home : away;
+      tip = `Kwa data ya msimamo uliovutwa, ${leader} ana nafasi ya juu zaidi; thibitisha majeraha na motisha kabla ya kuweka chaguo.`;
     }
   } else {
-    warnings.push("Timu hizi hazikupatikana kwenye jedwali la msimamo lililopakiwa (huenda ni ligi/kombe lingine).");
+    limits.push("Nafasi za msimamo wa ligi hii hazijalinganishwa bado (pakua msimamo wa ligi husika kwenye kichupo cha Msimamo kwanza).");
   }
 
-  warnings.push("Data ya mashuti, possession, majeraha, na odds za moja kwa moja haijajumuishwa kwenye uchambuzi huu.");
-
-  document.getElementById("selected-bot-output").innerHTML = `
+  document.getElementById("ninja-bot-result").innerHTML = `
     <div class="font-black text-white text-sm">${home} vs ${away}</div>
-    <div class="text-[11px] text-slate-400">${league} • Hali: ${statusShort}${elapsed ? ` (${elapsed}')` : ""}</div>
-    <div class="space-y-1 pt-1">
-      <div class="text-[11px] font-bold text-emerald-400">Data Iliyothibitishwa:</div>
-      ${dataNotes.map(n => `<div class="text-[11px] text-slate-200">• ${n}</div>`).join("")}
+    <div class="space-y-1">
+      <div class="text-[11px] font-bold text-emerald-400">Data Zilizopatikana:</div>
+      ${facts.map(f => `<div class="text-[11px] text-slate-200">• ${f}</div>`).join("")}
     </div>
     <div class="bg-emerald-950/50 border border-emerald-500/40 rounded-lg p-2.5 text-xs text-emerald-200 font-semibold">
       💡 Tip ya Data: ${tip}
     </div>
-    <div class="space-y-1 pt-1">
-      <div class="text-[11px] font-bold text-amber-400">Data Zinazokosekana / Tahadhari:</div>
-      ${warnings.map(w => `<div class="text-[11px] text-slate-400">• ${w}</div>`).join("")}
-    </div>
-  `;
-}
-
-function runNumericBot() {
-  const matchName = document.getElementById("num-match").value.trim() || "Mechi ya Namba";
-  const odds = parseFloat(document.getElementById("num-odds").value);
-  const hGf5 = parseFloat(document.getElementById("num-h-gf5").value);
-  const hGa5 = parseFloat(document.getElementById("num-h-ga5").value);
-  const aGf5 = parseFloat(document.getElementById("num-a-gf5").value);
-  const aGa5 = parseFloat(document.getElementById("num-a-ga5").value);
-  const hRank = parseInt(document.getElementById("num-h-rank").value, 10);
-  const aRank = parseInt(document.getElementById("num-a-rank").value, 10);
-
-  const out = document.getElementById("numeric-bot-output");
-  const goalInputs = [hGf5, hGa5, aGf5, aGa5];
-  if (goalInputs.some(v => Number.isNaN(v) || v < 0)) {
-    out.innerHTML = `<span class="text-amber-300">Weka namba halali (0 au zaidi) za mabao ya mechi 5 zilizopita kwa timu zote mbili.</span>`;
-    return;
-  }
-
-  const total5MatchesGoals = hGf5 + hGa5 + aGf5 + aGa5;
-  const avgGoalsPerMatchCombined = total5MatchesGoals / 5;
-
-  let goalConclusion = `Jumla ya mabao katika mechi 5 za kila upande ni ${total5MatchesGoals} (wastani wa mabao ${avgGoalsPerMatchCombined.toFixed(2)} kwa mechi). `;
-  if (avgGoalsPerMatchCombined >= 3.0) {
-    goalConclusion += "Namba za mabao ziko juu — angalia masoko ya mabao (Over) kwa tahadhari ya vikosi.";
-  } else if (avgGoalsPerMatchCombined <= 1.8) {
-    goalConclusion += "Namba za mabao ziko chini — mechi zina mwelekeo wa mabao machache kulingana na data uliyoingiza.";
-  } else {
-    goalConclusion += "Namba za mabao zipo katikati — hakuna mwelekeo mkali wa mabao mengi au machache sana.";
-  }
-
-  let rankConclusion = "Nafasi za ligi hazikuingizwa.";
-  if (!Number.isNaN(hRank) && !Number.isNaN(aRank) && hRank > 0 && aRank > 0) {
-    const diff = aRank - hRank;
-    rankConclusion = `Nafasi za ligi: #${hRank} vs #${aRank} (tofauti: ${diff > 0 ? "+" + diff : diff} kwa upande wa mwenyeji).`;
-  }
-
-  let oddsConclusion = "Odds haikuingizwa.";
-  if (!Number.isNaN(odds) && odds > 1) {
-    const impliedProb = (1 / odds) * 100;
-    oddsConclusion = `Odds ${odds.toFixed(2)} inalingana na *implied probability* ya ${impliedProb.toFixed(1)}% (bila kuondoa margin ya bookmaker).`;
-  }
-
-  out.innerHTML = `
-    <div class="font-black text-white mb-1">${matchName}</div>
-    <div class="space-y-1 text-[11px]">
-      <div>• ${goalConclusion}</div>
-      <div>• ${rankConclusion}</div>
-      <div>• ${oddsConclusion}</div>
-      <div class="text-slate-400">• Kumbuka: Namba hizi hazijumuishi majeraha, kadi nyekundu, hali ya hewa, wala motisha ya mashindano.</div>
-    </div>
+    ${limits.length ? `
+      <div class="space-y-1">
+        <div class="text-[11px] font-bold text-amber-400">Maelezo ya Data / Vikwazo:</div>
+        ${limits.map(l => `<div class="text-[11px] text-slate-400">• ${l}</div>`).join("")}
+      </div>
+    ` : ""}
   `;
 }
 </script>
