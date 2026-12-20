@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Best of Day Scanner Bot</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #050811; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen p-4">
+  <div class="max-w-2xl mx-auto space-y-4">
+
+    <header class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3">
+      <div>
+        <div class="text-[10px] uppercase tracking-widest text-emerald-400 font-bold">Ukurasa wa Pili • Boti</div>
+        <h1 class="text-base font-black text-white">BEST OF DAY SCANNER</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700">
+          Nyumbani
+        </a>
+        <button type="button" onclick="toggleKeys()" class="text-xs px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold cursor-pointer">
+          Keys
+        </button>
+      </div>
+    </header>
+
+    <section id="keys-panel" style="display:none;" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+      <input id="g-key" type="password" placeholder="Gemini API Key (hiari)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+      <input id="n-key" type="password" placeholder="API Ninjas Key (X-Api-Key, hiari)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+      <button type="button" onclick="saveKeys()" class="w-full bg-emerald-500 text-slate-950 font-black py-2 rounded-xl text-xs cursor-pointer">
+        Hifadhi Keys
+      </button>
+    </section>
+
+    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-bold text-slate-300">Ingizo la Skani</span>
+        <select id="max-picks" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-emerald-300 font-bold">
+          <option value="2">2x2 (Mechi 2)</option>
+          <option value="3" selected>Best 3</option>
+          <option value="5">Top 5</option>
+        </select>
+      </div>
+
+      <input id="img-pick" type="file" accept="image/*" onchange="loadImg(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-slate-800 file:text-emerald-300 file:font-bold" />
+      <img id="img-preview" style="display:none;" class="max-h-40 rounded-xl border border-slate-800 object-contain bg-black" alt="Preview" />
+
+      <textarea id="match-lines" rows="4" placeholder="Mfano:&#10;Arsenal vs Wolves @1.35&#10;Inter vs Genoa @1.45&#10;Napoli vs Cagliari @1.50" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white"></textarea>
+
+      <button type="button" id="btn-scan" onclick="runBotScan()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 rounded-xl text-sm cursor-pointer">
+        Skani Best of Day
+      </button>
+      <div id="bot-log" class="text-[11px] text-slate-400">Boti tayari.</div>
+    </section>
+
+    <section class="bg-slate-900/80 border border-emerald-500/30 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-black uppercase tracking-wider text-emerald-400">Matokeo ya Boti (Tips)</h2>
+        <div class="flex gap-2">
+          <button type="button" onclick="copyResult()" class="text-xs px-3 py-1 rounded-lg bg-slate-800 text-white cursor-pointer">Copy</button>
+          <button type="button" onclick="sendWhatsApp()" class="text-xs px-3 py-1 rounded-lg bg-green-600 text-white font-bold cursor-pointer">WhatsApp</button>
+        </div>
+      </div>
+      <div id="tips-output" class="space-y-2 text-xs text-slate-300">
+        Gusa "Skani Best of Day" kupata tips.
+      </div>
+    </section>
+
+  </div>
+
+<script>
+const GK = "bod_page_gemini";
+const NK = "bod_page_ninja";
+const standingsCache = {};
+let imgB64 = "";
+let lastText = "";
+
+document.getElementById("g-key").value = localStorage.getItem(GK) || "";
+document.getElementById("n-key").value = localStorage.getItem(NK) || "";
+
+function toggleKeys() {
+  const el = document.getElementById("keys-panel");
+  el.style.display = el.style.display === "none" ? "block" : "none";
+}
+
+function saveKeys() {
+  localStorage.setItem(GK, document.getElementById("g-key").value.trim());
+  localStorage.setItem(NK, document.getElementById("n-key").value.trim());
+  toggleKeys();
+}
+
+function loadImg(e) {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement("canvas");
+      const w = Math.min(820, im.width);
+      const h = Math.round(im.height * (w / im.width));
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(im, 0, 0, w, h);
+      const url = c.toDataURL("image/jpeg", 0.72);
+      imgB64 = url.split(",")[1];
+      const prev = document.getElementById("img-preview");
+      prev.src = url;
+      prev.style.display = "block";
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+
+async function fetchStandings() {
+  const leagues = ["eng.1", "ita.1", "esp.1", "ger.1", "fra.1"];
+  await Promise.all(leagues.map(async slug => {
+    if (standingsCache[slug]) return;
+    try {
+      const res = await fetch(`https://site.api.espn.com/apis/v2/sports/soccer/${slug}/standings`);
+      if (!res.ok) return;
+      const j = await res.json();
+      standingsCache[slug] = (j?.children?.[0]?.standings?.entries || []).map(it => {
+        const s = it.stats || [];
+        const v = n => s.find(x => x.name === n)?.value ?? null;
+        return { name: it.team?.displayName || "", rank: v("rank"), pts: v("points") };
+      });
+    } catch {}
+  }));
+}
+
+function matchTeam(name) {
+  if (!name) return null;
+  const q = name.toLowerCase().trim();
+  for (const slug in standingsCache) {
+    const hit = (standingsCache[slug] || []).find(t =>
+      t.name.toLowerCase().includes(q) || q.includes(t.name.toLowerCase().split(" ")[0])
+    );
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function localBotFilter(raw, limit) {
+  const lines = raw.split(/\n|,/).map(s => s.trim()).filter(Boolean);
+  if (!lines.length) return [{ match: "Hakuna mechi", tip: "SKIP", reason: "Weka mechi au picha", odds: "-" }];
+
+  return lines.slice(0, limit).map(line => {
+    const clean = line.replace(/@.*$/, "").trim();
+    const odds = line.match(/@\s*([0-9.]+)/)?.[1] || "-";
+    const [hName, aName] = clean.split(/\s+vs\s+/i).map(s => (s || "").trim());
+    const h = matchTeam(hName);
+    const a = matchTeam(aName);
+
+    let tip = "SKIP";
+    let reason = "Data ya msimamo haijalingana";
+    if (h && a && typeof h.rank === "number" && typeof a.rank === "number") {
+      if (h.rank + 5 <= a.rank) {
+        tip = `${h.name} 1X`;
+        reason = `Msimamo #${h.rank} vs #${a.rank}`;
+      } else if (a.rank + 5 <= h.rank) {
+        tip = `${a.name} X2`;
+        reason = `Msimamo #${h.rank} vs #${a.rank}`;
+      } else {
+        tip = "SKIP / OVER 1.5 CHECK";
+        reason = `Mechi karibu (#${h.rank} vs #${a.rank})`;
+      }
+    }
+    return { match: clean, tip, reason, odds };
+  });
+}
+
+async function aiBotScan(raw, limit) {
+  const key = (document.getElementById("g-key").value || localStorage.getItem(GK) || "").trim();
+  if (!key) return null;
+
+  const parts = [{
+    text: `Chambua kama boti ya Best of Day (upeo ${limit}) kutoka kwenye mechi/picha: "${raw}". Usibuni mechi. Kama data haitoshi weka tip "SKIP". Rudisha JSON: {"picks":[{"match":"","tip":"","reason":"","odds":""}]}`
+  }];
+  if (imgB64) parts.push({ inline_data: { mime_type: "image/jpeg", data: imgB64 } });
+
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ generationConfig: { temperature: 0.25 }, contents: [{ parts }] })
+    });
+    const data = await res.json();
+    if (!res.ok) return null;
+    const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const s = txt.indexOf("{"), e = txt.lastIndexOf("}");
+    if (s === -1 || e === -1) return null;
+    const picks = JSON.parse(txt.slice(s, e + 1))?.picks;
+    return Array.isArray(picks) && picks.length ? picks.slice(0, limit) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function runBotScan() {
+  const raw = document.getElementById("match-lines").value.trim();
+  const limit = Number(document.getElementById("max-picks").value || 3);
+  if (!raw && !imgB64) {
+    document.getElementById("bot-log").textContent = "Weka mechi au picha kwanza.";
+    return;
+  }
+
+  const btn = document.getElementById("btn-scan");
+  const log = document.getElementById("bot-log");
+  btn.disabled = true;
+  log.textContent = "Boti inavuta msimamo na kuchuja...";
+
+  await fetchStandings();
+  const aiPicks = await aiBotScan(raw, limit);
+  const picks = aiPicks || localBotFilter(raw, limit);
+
+  lastText = picks.map((p, i) => `${i + 1}. ${p.match} -> ${p.tip}${p.odds && p.odds !== "-" ? ` (@${p.odds})` : ""}`).join("\n");
+  document.getElementById("tips-output").innerHTML = picks.map((p, i) => `
+    <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl p-3">
+      <div>
+        <div class="font-bold text-white">${i + 1}. ${p.match}</div>
+        <div class="text-emerald-400 font-black">${p.tip}</div>
+        <div class="text-[11px] text-slate-400">${p.reason || ""}</div>
+      </div>
+      <span class="text-xs font-bold text-amber-300">${p.odds && p.odds !== "-" ? "@" + p.odds : ""}</span>
+    </div>
+  `).join("");
+
+  log.textContent = aiPicks ? "Imekamilika (AI + Msimamo)." : "Imekamilika (Boti ya msimamo).";
+  btn.disabled = false;
+}
+
+function copyResult() {
+  if (!lastText) return;
+  navigator.clipboard?.writeText(lastText);
+  document.getElementById("bot-log").textContent = "Tips zimenakiliwa.";
+}
+
+function sendWhatsApp() {
+  if (!lastText) return;
+  window.open(`https://wa.me/?text=${encodeURIComponent("Best of Day:\n" + lastText)}`, "_blank");
+}
+</script>
+</body>
+</html>
